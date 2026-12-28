@@ -33,7 +33,7 @@ function show(R: Refrain[], years: string) {
     if (r.kind === 'anniversary') li.className = 'ann'
     for (const l of r.lines) if (l.date) { const n = el('i'); n.style.left = (t(l.date) - A) / (B - A) * 100 + '%'; staff.append(n) }
     staff.setAttribute('role', 'img'); staff.setAttribute('aria-label', `Came back in ${r.periods} different ${r.first ? 'months' : 'entries'}${r.first ? `, from ${nice(r.first)} to ${nice(r.last)}` : ''}`)
-    const count = el('span', 'count', `${r.periods} ${r.first ? 'months' : 'entries'}${r.kind === 'anniversary' ? ', often on the same day of the year' : ''}`)
+    const count = el('span', 'count', `${r.periods} ${r.first ? 'months' : 'entries'}${r.kind === 'anniversary' ? `, ${r.years} times on ${new Date(`2024-${r.day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}` : ''}`)
     sum.append(el('span', 'title', tidy(r.title)), count, staff)
     const b = el('button', 'quiet', 'Save as a poster'); b.type = 'button'
     b.onclick = async () => { const { poster } = await import('./poster'); const u = URL.createObjectURL(await poster(r, who)); const a = el('a'); a.href = u; a.download = `refrain-${r.id}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000) }

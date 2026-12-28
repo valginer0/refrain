@@ -11,6 +11,8 @@ export interface Refrain {
   first: string
   last: string
   kind: 'refrain' | 'anniversary'
+  day?: string
+  years?: number
   score: number
 }
 
@@ -143,16 +145,17 @@ export function refrains(U: Unit[], E: Float32Array, P: Float32Array, opt: Optio
     const c = nb.filter(x => x.s > T).sort((a, b) => b.s - a.s)
     const seen = new Map<string, number>([[period(i), 1]]), pick: typeof c = [{ j: i, s: 1 }]
     for (const x of c) { const p = period(x.j); if (!seen.has(p)) { seen.set(p, 1); pick.push(x) } }
-    if (pick.length < 4) return { i, score: 0, pick, kind: 'refrain' as const }
+    if (pick.length < 4) return { i, score: 0, pick, day: '', ann: 0, kind: 'refrain' as const }
     const m = pick.reduce((a, x) => a + inner[keep[x.j]], 0) / pick.length
     const s = pick.reduce((a, x) => a + x.s, 0) / pick.length
     const best = pick.slice(0, 12)
     // the same calendar day, year after year
     const days = new Map<string, Set<string>>()
-    for (const x of [{ j: i, s: 1 }, ...c]) { const d = U[keep[x.j]].date; if (d) { const k = d.slice(5); (days.get(k) ?? days.set(k, new Set()).get(k)!).add(d.slice(0, 4)) } }
-    const ann = Math.max(0, ...[...days.values()].map(v => v.size))
-    return { i, pick, kind: ann >= 4 ? 'anniversary' as const : 'refrain' as const,
-      score: Math.log1p(pick.length) * s * (1 + 3 * Math.max(0, m)) * (1 + 5 * pick.reduce((a, x) => a + voice(U[keep[x.j]].text), 0) / pick.length) * (1 - 2.5 * Math.min(.3, wide[i] / n)) * (ann >= 4 ? 1.8 : 1) * (best.length >= 6 ? 1.1 : 1) }
+    for (const x of pick) { const d = U[keep[x.j]].date; if (d) { const k = d.slice(5); (days.get(k) ?? days.set(k, new Set()).get(k)!).add(d.slice(0, 4)) } }
+    // count only sentences that are close to the centre and shown, so the claim can be checked on the page
+    const [day, set] = [...days.entries()].sort((a, b) => b[1].size - a[1].size)[0] ?? ['', new Set()], ann = set.size
+    return { i, pick, day, ann, kind: ann >= 3 ? 'anniversary' as const : 'refrain' as const,
+      score: Math.log1p(pick.length) * s * (1 + 3 * Math.max(0, m)) * (1 + 5 * pick.reduce((a, x) => a + voice(U[keep[x.j]].text), 0) / pick.length) * (1 - 2.5 * Math.min(.3, wide[i] / n)) * (ann >= 3 ? 1.8 : 1) * (best.length >= 6 ? 1.1 : 1) }
   }).sort((a, b) => b.score - a.score)
 
   const used = new Uint8Array(n), out: Refrain[] = []
@@ -164,7 +167,7 @@ export function refrains(U: Unit[], E: Float32Array, P: Float32Array, opt: Optio
       .sort((a, b) => a.seq - b.seq)
     // the title is one of the writer's own sentences: a short one near the centre
     const t = c.pick.slice(0, 8).map(x => ({ t: U[keep[x.j]].text, v: x.s - Math.abs(U[keep[x.j]].text.split(' ').length - 13) * .015 + voice(U[keep[x.j]].text) + (/^[A-Z]/.test(U[keep[x.j]].text) ? .08 : 0) })).sort((a, b) => b.v - a.v)[0].t
-    out.push({ id: out.length + 1, title: t, lines: lines.map(({ seq, ...l }) => l), periods: c.pick.length, first: lines[0].date, last: lines.at(-1)!.date, kind: c.kind, score: +c.score.toFixed(3) })
+    out.push({ id: out.length + 1, title: t, lines: lines.map(({ seq, ...l }) => l), periods: c.pick.length, first: lines[0].date, last: lines.at(-1)!.date, kind: c.kind, score: +c.score.toFixed(3), ...(c.kind === 'anniversary' ? { day: c.day, years: c.ann } : {}) })
   }
   return out
 }

@@ -18,7 +18,7 @@ The things you keep telling yourself. Give Refrain years of your own writing and
 2. Names are hidden, so sentences group by thought and not by who is in them.
 3. `src/embedder.ts` turns each sentence into 384 numbers with all-MiniLM-L6-v2. Up to four copies run side by side.
 4. Sentences are ranked by how close they are to an inner thought ("I promised myself I would stop") and how far from routine ("I went to the office").
-5. Close sentences from different months become a refrain. If it returns on the same calendar day in four or more years, it is marked as an anniversary.
+5. Close sentences from different months become a refrain. If it returns on the same calendar day in three or more years, it is marked as an anniversary.
 
 ## The example
 
