@@ -15,7 +15,9 @@ for (const r of R) { console.log(`#${r.id} ${r.kind} x${r.periods} [${r.score}] 
 if (name) {
   const q = new Int8Array(V.length), dir = `public/examples/${name}`; fs.mkdirSync(dir, { recursive: true })
   for (let i = 0; i < V.length; i++) q[i] = Math.max(-127, Math.min(127, Math.round(V[i] * 400)))
-  fs.writeFileSync(`${dir}/refrains.json`, JSON.stringify(R.slice(0, name === 'pepys' ? 20 : 14)))
+  // Left out of the public example by hand: Pepys on women he pressed himself on.
+  const shown = R.filter(r => !r.title.includes('had her lips'))
+  fs.writeFileSync(`${dir}/refrains.json`, JSON.stringify(shown.slice(0, name === 'pepys' ? 20 : 14)))
   fs.writeFileSync(`${dir}/sentences.json`, JSON.stringify(U.map(u => [u.date, u.text])))
   fs.writeFileSync(`${dir}/vectors.bin`, Buffer.from(q.buffer))
 }

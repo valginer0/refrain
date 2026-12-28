@@ -1,19 +1,55 @@
-# Draft for AWS Builder Center (500+ words needed; finish after the site is live)
+# He promised to stop. Then he promised again.
 
-Title: He promised to stop. Then he promised again. Finding the refrains in a 360-year-old diary
+*Draft. Lines in [brackets] are finished after launch. Tag: #personal-expression*
 
-**Why it matters.** People write the same thing to themselves for years without noticing. Searching a diary for a word doesn't help, because we rarely use the same words twice. Refrain reads for meaning, and it does it without taking the diary away from its owner.
+On March 26, 1660, Samuel Pepys wrote in his diary that it was two years since a surgeon had cut out his bladder stone. He wrote it again on March 26, 1661. And in 1663, and in 1665.
 
-**What it does.** You give it dated writing. It shows the thoughts that came back, each on its own timeline, and makes a poster from your sentences. It never writes a sentence itself.
+We found this with a program that had not been told the date mattered. The program is called Refrain, and it looks for the things you keep telling yourself.
 
-**The aha moment.** The first version grouped 16,000 of Samuel Pepys's sentences and mostly found people: Coventry, Penn, the Duke of York. Six of the top ten groups were just names or places. We replaced every name with the word "someone" before comparing. The people disappeared and the man appeared: counting his money, giving up wine and plays, thanking God on March 26, the anniversary of the day a surgeon removed his bladder stone. Nobody told the program that date mattered.
+## Why it matters
 
-**A tip.** You can run several copies of a small model in parallel web workers without any special server headers. In our test, two years of diary (2,800 sentences) went from 50 seconds with one copy to 19 seconds with three.
+People who keep a diary write the same thought for years without noticing. Searching won't show it, because you have to know what to search for, and you rarely use the same words twice. "I cannot give her up and yet I do not altogether wish to take her to my heart" and "I don't love her enough for marriage" share almost no words. The same man wrote both, eight months apart.
 
-**What we learned and would do differently.** [finish after launch]
+A diary is also the last thing you should upload to a stranger's server.
 
-**What it costs.** [measure after launch. Plan: $0 on the Amplify Basic plan. The model runs in the visitor's browser, so there is no AI bill.]
+So Refrain reads for meaning, and it does the reading on your own device. You give it dated writing. It shows the thoughts that came back, each on its own timeline, and turns one into a poster made of your own sentences. It never writes a sentence itself. If you see it on the page, the writer wrote it.
 
-Category: Personal Expression. Built with the AWS Amplify skill in the AWS Agent Toolkit. Built by AI agents working for one person; say so plainly.
+You can try it on two real people: Pepys, who counts his money from £80 to £6,200, and W. N. P. Barbellion, a young naturalist who kept a journal until an illness ended it in 1917.
 
-Links: [site] [repository] [video]
+## How it works
+
+The site is static and runs on AWS Amplify. A 23 MB language model, all-MiniLM-L6-v2, runs in the browser with WebAssembly and turns each sentence into 384 numbers. Sentences with similar meanings get similar numbers. Refrain groups the ones that return in different months.
+
+The page's own security policy forbids it from contacting any other address. The browser enforces that, so you don't have to take our word for it.
+
+## The aha moment
+
+The first version was a disappointment. We gave it 16,000 of Pepys's sentences and six of its ten strongest groups were just people and places: Coventry, Penn, White Hall. He mentions them constantly, so the model thought that was what the diary was about.
+
+The fix was one line of thinking: replace every name with the word "someone" before comparing. The crowd disappeared and the man appeared. He was counting his money, swearing off wine and plays, and giving thanks every March 26.
+
+A second step ranks sentences by how close they are to an inner thought, such as "I promised myself I would stop", and how far they are from routine, such as "I went to the office."
+
+## A tip for builders
+
+You can run a small model several times in parallel without special server headers. Browsers only allow multithreaded WebAssembly on pages served with two extra headers. We start several web workers instead, each with its own single-threaded copy. Two years of diary, 2,800 sentences, went from 50 seconds to about 20.
+
+Start the workers one after another. When we started them together, each one downloaded the model at the same time, and Chrome failed the download. Let the first finish, and the rest find the file in the cache.
+
+## What we learned, and what we would do differently
+
+We tested on a 1660s diary first, and that hid a problem. Barbellion's journal is shorter and more varied, and the first version found only two refrains in it. Now the search loosens step by step until it hears enough. We should have tested a second writer on the first day.
+
+It works best with a year or more of writing in English. With a few pages it finds little, and the page says so.
+
+## What it costs
+
+[Measured after launch. Plan: $0 on the Amplify Basic plan. The model runs on the visitor's device, so there is no AI bill, however many people use it.]
+
+## How it was built
+
+Refrain was built by AI agents working for a one-person company, using the AWS Amplify skill from the AWS Agent Toolkit. [How the skill was used to deploy.]
+
+- Live site: [link]
+- Code: [link]
+- Video: [link]
