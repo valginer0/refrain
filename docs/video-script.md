@@ -1,6 +1,6 @@
 # Video script: under 2 minutes 15 seconds (limit is 3 minutes)
 
-Rules: say the competition's name aloud; YouTube description starts with #AWSAmplifyCompetition; no music or logos that aren't ours; show only what the live site really does. Film the deployed site, not a local copy. Voice: a synthetic voice with a license that allows this use, disclosed in the description. Captions on.
+The narrator must say "Peeps" for Pepys (the scripts respell it). Rules: say the competition's name aloud; YouTube description starts with #AWSAmplifyCompetition; no music or logos that aren't ours; show only what the live site really does. Film the deployed site, not a local copy. Voice: a synthetic voice with a license that allows this use, disclosed in the description. Captions on.
 
 | Time | Screen | Voice |
 |---|---|---|
