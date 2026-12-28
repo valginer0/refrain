@@ -3,7 +3,7 @@ import '@fontsource/im-fell-dw-pica/400-italic.css'
 import '@fontsource-variable/schibsted-grotesk'
 import './style.css'
 import type { Refrain, Line } from './engine'
-import { nice, tidy } from './text'
+import { choose, nice, tidy } from './text'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', text = '') => { const e = document.createElement(t); if (cls) e.className = cls; if (text) e.textContent = text; return e }
@@ -13,10 +13,9 @@ const W = () => { if (!worker) { worker = new Worker(new URL('./worker.ts', impo
 const t = (d: string) => +new Date(d + 'T12:00:00Z')
 let A = 0, B = 1
 
-function stanza(lines: Line[], many = 9) {
+function stanza(lines: Line[]) {
   const ol = el('ol', 'stanza')
-  const best = [...lines].sort((a, b) => b.sim - a.sim).slice(0, many).sort((a, b) => a.date < b.date ? -1 : 1)
-  for (const l of best) { const li = el('li'); if (l.date) { const d = el('time', '', nice(l.date)); d.dateTime = l.date; li.append(d) } else li.className = 'plain'; li.append(el('q', '', tidy(l.text))); ol.append(li) }
+  for (const l of lines) { const li = el('li'); if (l.date) { const d = el('time', '', nice(l.date)); d.dateTime = l.date; li.append(d) } else li.className = 'plain'; li.append(el('q', '', tidy(l.text))); ol.append(li) }
   return ol
 }
 
@@ -38,7 +37,9 @@ function show(R: Refrain[], years: string) {
     sum.append(el('span', 'title', tidy(r.title)), count, staff)
     const b = el('button', 'quiet', 'Save as a poster'); b.type = 'button'
     b.onclick = async () => { const { poster } = await import('./poster'); const u = URL.createObjectURL(await poster(r, who)); const a = el('a'); a.href = u; a.download = `refrain-${r.id}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000) }
-    det.append(sum, stanza(r.lines), b); if (i === 0) det.open = true
+    const few = choose(r.lines, 9, r.day), said = stanza(few); det.append(sum, said, b)
+    if (few.length < r.lines.length) { const all = el('button', 'quiet', `Show all ${r.lines.length}`); all.type = 'button'; all.onclick = () => { said.replaceChildren(...stanza(r.lines).children); all.remove(); b.focus() }; det.append(' ', all) }
+    if (i === 0) det.open = true
     li.append(det); list.append(li)
   })
 }
@@ -83,7 +84,7 @@ function onMsg({ data: m }: MessageEvent) {
     show(m.refrains, 'What you kept saying'); $('score-h').scrollIntoView({ block: 'start' })
   } else if (m.type === 'hits') {
     $('ask-status').textContent = m.hits.length ? '' : example ? 'He never wrote anything close to that.' : 'Nothing close to that.'
-    $('hits').replaceChildren(...stanza(m.hits, 5).children)
+    $('hits').replaceChildren(...stanza(m.hits).children)
   } else if (m.type === 'error') fail(`Something went wrong: ${m.message}`)
 }
 

@@ -7,8 +7,8 @@ Rules: say the competition's name aloud; YouTube description starts with #AWSAmp
 | 0:00 | The first refrain, closed. Four gold dots land on March 26 | On March 26, 1660, Samuel Pepys wrote that it was two years since a surgeon cut out his bladder stone. |
 | 0:09 | Refrain opens, his sentences appear one by one | He wrote it again in 1661. And 1663. And 1665. Nobody told this program that the date mattered. It noticed. |
 | 0:21 | Title: The things you keep telling yourself | This is Refrain, made for the AWS Amplify your Ideas Competition. It finds the things you keep telling yourself. |
-| 0:31 | Money refrain opens, £80 to £6,200 | Here is Pepys counting his money, from eighty pounds to over six thousand. |
-| 0:40 | Oath refrain opens | And here he is giving up wine and plays. More than once. |
+| 0:31 | Money refrain opens, £100 to £4,600 | Here is Pepys counting his money, from a hundred pounds to over four thousand. |
+| 0:40 | Vows refrain opens | And here are his vows to give up wine and plays. He keeps having to renew them. |
 | 0:47 | Search box: "I should spend less money". Results appear | You can ask whether he ever said something, in your own words. It looks for the meaning, so the words don't have to match. |
 | 1:00 | Switch to Barbellion, first refrain opens | It works for quieter lives too. This is a young naturalist, in 1913 and 1914, arguing with himself about love. |
 | 1:12 | "Use my own writing", choose a file, progress, results | Now your own diary. Choose a file, and it is read right here. |
@@ -17,4 +17,4 @@ Rules: say the competition's name aloud; YouTube description starts with #AWSAmp
 | 1:48 | Amplify deployment, then cost | It is a static site on AWS Amplify, built with the Amplify skill in the AWS Agent Toolkit. The AI runs on your device, so there is no AI bill. |
 | 2:02 | Title and address | What do you keep telling yourself? |
 
-For "your own diary" use Pepys 1661 to 1662 as a text file and label it on screen, not an invented diary.
+For "your own diary" use Pepys 1661 as a text file and label it on screen, not an invented diary.

@@ -71,7 +71,7 @@ self.onmessage = async ({ data: m }: MessageEvent) => {
       const scale = P.V instanceof Int8Array ? 400 : 1
       for (let i = 0; i < S.length; i++) { let s = 0; for (let k = 0, x = i * 384; k < 384; k++) s += q[k] * P.V[x + k]; S[i] = s / scale }
       const seen = new Set<string>()
-      const hits = [...S.keys()].sort((a, b) => S[b] - S[a]).filter(i => S[i] > .4 && !seen.has(P.text[i]) && seen.add(P.text[i])).slice(0, 7)
+      const hits = [...S.keys()].sort((a, b) => S[b] - S[a]).filter(i => S[i] > .4 && !seen.has(P.text[i]) && seen.add(P.text[i])).slice(0, 5)
         .map(i => ({ date: P.date[i], text: P.text[i], sim: S[i] })).sort((a, b) => a.date < b.date ? -1 : 1)
       postMessage({ type: 'hits', hits })
     }

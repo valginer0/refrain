@@ -14,7 +14,7 @@ A diary is also the last thing you should upload to a stranger's server.
 
 So Refrain reads for meaning, and it does the reading on your own device. You give it dated writing. It shows the thoughts that came back, each on its own timeline, and turns one into a poster made of your own sentences. It never writes a sentence itself. If you see it on the page, the writer wrote it.
 
-You can try it on two real people: Pepys, who counts his money from £80 to £6,200, and W. N. P. Barbellion, a young naturalist who kept a journal until an illness ended it in 1917.
+You can try it on two real people: Pepys, who counts his money from £40 to £6,900, and W. N. P. Barbellion, a young naturalist who kept a journal until an illness ended it in 1917.
 
 ## How it works
 
@@ -34,11 +34,15 @@ A second step ranks sentences by how close they are to an inner thought, such as
 
 You can run a small model several times in parallel without special server headers. Browsers only allow multithreaded WebAssembly on pages served with two extra headers. We start several web workers instead, each with its own single-threaded copy. Two years of diary, 2,800 sentences, went from 50 seconds to about 20.
 
+The second tip took us longer to see. Compressed models round their numbers to fit whatever batch they are given, so a sentence came out slightly differently depending on which sentences it was grouped with. The same diary could give a different list of refrains after we removed a few headings. We now send one sentence at a time. In our test it was just as fast (2.4 seconds for 1,200 sentences, against 2.6 in batches of 32), and the same writing always gives the same answer.
+
 Start the workers one after another. When we started them together, each one downloaded the model at the same time, and Chrome failed the download. Let the first finish, and the rest find the file in the cache.
 
 ## What we learned, and what we would do differently
 
 We tested on a 1660s diary first, and that hid a problem. Barbellion's journal is shorter and more varied, and the first version found only two refrains in it. Now the search loosens step by step until it hears enough. We should have tested a second writer on the first day.
+
+Then we tried a modern writer: an openly licensed blog kept from 1998 to 2014. Two rules had been written with old English in mind. They missed "I've always" and "I'm tired", and they took post titles for thoughts. With both fixed, Refrain found him promising to archive his old files again and again. A public blog is still a weaker match than a private diary, because most of its repeated thoughts are about hobbies.
 
 It works best with a year or more of writing in English. With a few pages it finds little, and the page says so.
 

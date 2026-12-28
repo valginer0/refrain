@@ -1,5 +1,5 @@
 import type { Refrain } from './engine'
-import { nice, tidy } from './text'
+import { choose, nice, tidy } from './text'
 
 /** Draws one refrain as a 1600 x 2000 print, entirely on this device. */
 export async function poster(r: Refrain, who: string): Promise<Blob> {
@@ -13,11 +13,11 @@ export async function poster(r: Refrain, who: string): Promise<Blob> {
   let y = M + size
   for (const l of T) { x.fillText(l, M, y); y += size * 1.12 }
   y += 30
-  const best = [...r.lines].sort((a, b) => b.sim - a.sim).filter(l => l.text !== r.title)
-  const lines: typeof best = []
-  let used = y
-  for (const l of best) { x.font = '38px "IM Fell DW Pica"'; const h = wrap(tidy(l.text), W - 2 * M - 300).length * 48 + 34; if (used + h > H - 330) break; used += h; lines.push(l) }
-  lines.sort((a, b) => a.date < b.date ? -1 : 1)
+  // As many lines as fit, still covering the whole span.
+  x.font = '38px "IM Fell DW Pica"'
+  const others = r.lines.filter(l => l.text !== r.title), tall = (L: typeof others) => L.reduce((h, l) => h + wrap(tidy(l.text), W - 2 * M - 300).length * 48 + 34, y)
+  let many = Math.min(others.length, 16), lines = choose(others, many, r.day)
+  while (many > 1 && tall(lines) > H - 330) lines = choose(others, --many, r.day)
   for (const l of lines) {
     x.globalAlpha = .75; x.font = '27px "Schibsted Grotesk Variable"'; if (l.date) x.fillText(nice(l.date), M, y + 34); x.globalAlpha = 1
     x.font = '38px "IM Fell DW Pica"'; for (const k of wrap(tidy(l.text), W - 2 * M - 300)) { x.fillText(k, M + 300, y + 36); y += 48 } y += 34

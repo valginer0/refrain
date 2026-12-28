@@ -69,6 +69,9 @@ export function entries(raw: string, fallback = ''): { date: string; text: strin
 
 const ABBR = /\b(Mr|Mrs|Ms|Dr|St|Capt|Coll|Prof|Sir [A-Z]|e\.g|i\.e|etc|vs)\./g
 
+/** "Things I Want To Say About Headings" is a title, not a thought. */
+const heading = (s: string) => { const w = s.match(/[A-Za-z][A-Za-z'’]*/g) ?? []; return w.filter(x => /^[A-Z]/.test(x)).length > w.length * .7 }
+
 /** Sentences in which the writer speaks about themselves. */
 export function units(es: { date: string; text: string }[]): Unit[] {
   const out: Unit[] = []
@@ -77,7 +80,7 @@ export function units(es: { date: string; text: string }[]): Unit[] {
     for (let s of t.split(/(?<=[.;!?:])\s+/)) {
       s = s.replace(/^[\s,.;:—–-]+|[\s,.;:—–-]+$/g, '')
       const n = s.split(' ').length
-      if (n >= 6 && n <= 40 && /\b(I|me|my|myself|I['’]\w+)\b/.test(s)) out.push({ date: e.date, text: s, seq })
+      if (n >= 6 && n <= 40 && !heading(s) && /\b(I|me|my|myself|I['’]\w+)\b/.test(s)) out.push({ date: e.date, text: s, seq })
     }
   })
   return out
@@ -111,7 +114,7 @@ const top3 = (E: Float32Array, i: number, P: Float32Array, n: number) => {
 /** Is the writer the one speaking, or reporting what somebody else said? */
 export function voice(s: string): number {
   if (/\b(tells?|told|says?|said) me\b/i.test(s) || /^(and |but |so |that )*(he|she|they|it is said)\b/i.test(s) || /\bI (hear|heard)\b/.test(s)) return -.25
-  if (/\bI (do |am |did |was |have |will |shall |must |can|could |'?ll )?(\w+ )?(resolv|vow|promis|swor|sworn|oath|regret|wish|love|loath|hate|cannot|can't|need to|have to|must|never|always|afraid|asham|troubl|worr|proud|content|happy|sad|tired|guilt|bless|thank|sorry)/i.test(s) || /\bmy (vows?|oaths?|promises?|heart|mind|life|self|folly|fault|pain|health)\b/i.test(s)) return .08
+  if (/\bI(?:['’](?:m|ve|d|ll))? (do |am |did |was |have |will |shall |must |can|could |don['’]t |didn['’]t |been )?(\w+ )?(resolv|vow|promis|swor|sworn|oath|regret|wish|love|loath|hate|cannot|can['’]t|need to|have to|meaning to|too lazy|must|never|always|afraid|asham|troubl|worr|proud|content|happy|sad|tired|guilt|bless|thank|sorry)/i.test(s) || /\bmy (vows?|oaths?|promises?|heart|mind|life|self|folly|fault|pain|health)\b/i.test(s)) return .08
   if (/["“”]|\d$/.test(s)) return -.1 // dialogue and list fragments
   return /\bI\b/.test(s) ? 0 : -.12
 }
@@ -121,7 +124,7 @@ export interface Options { limit?: number; max?: number; threshold?: number }
 /** Find the thoughts that keep coming back. E holds one 384-number vector per unit, P the INNER then ROUTINE vectors. */
 export function refrains(U: Unit[], E: Float32Array, P: Float32Array, opt: Options = {}, tick?: (f: number) => void): Refrain[] {
   // A shorter or more varied text repeats itself less closely, so listen more loosely until enough is heard.
-  const steps = opt.threshold ? [opt.threshold] : [.5, .45, .4, .36], enough = 12
+  const steps = opt.threshold ? [opt.threshold] : [.5, .45, .4, .36], enough = Math.min(16, Math.max(6, Math.round(U.length / 150)))
   let best: Refrain[] = []
   for (const threshold of steps) {
     const r = search(U, E, P, { ...opt, threshold }, tick)
@@ -177,12 +180,13 @@ function search(U: Unit[], E: Float32Array, P: Float32Array, opt: Options = {}, 
     // count only sentences that are close to the centre and shown, so the claim can be checked on the page
     const [day, set] = [...days.entries()].sort((a, b) => b[1].size - a[1].size)[0] ?? ['', new Set()], ann = set.size
     return { i, pick, day, ann, kind: ann >= 3 ? 'anniversary' as const : 'refrain' as const,
-      score: Math.log1p(pick.length) * s * (1 + 3 * Math.max(0, m)) * (1 + 5 * pick.reduce((a, x) => a + voice(U[keep[x.j]].text), 0) / pick.length) * (1 - 2.5 * Math.min(.3, wide[i] / n)) * (ann >= 3 ? 1.8 : 1) * (best.length >= 6 ? 1.1 : 1) }
+      score: Math.log1p(pick.length) * s * Math.max(.1, 1 + 3 * m) * (1 + 5 * pick.reduce((a, x) => a + voice(U[keep[x.j]].text), 0) / pick.length) * (1 - 2.5 * Math.min(.3, wide[i] / n)) * (ann >= 3 ? 1.8 : 1) * (best.length >= 6 ? 1.1 : 1) }
   }).sort((a, b) => b.score - a.score)
 
   const used = new Uint8Array(n), out: Refrain[] = []
   for (const c of cand) {
-    if (c.score <= 0 || out.length >= max) break
+    // Better a short list than a padded one.
+    if (c.score <= 0 || out.length >= max || (c.score < .6 && out.length >= 3)) break
     if (used[c.i] || c.pick.filter(x => used[x.j]).length > c.pick.length / 3) continue
     used[c.i] = 1; for (const x of near[c.i]) used[x.j] = 1
     const lines = c.pick.map(x => ({ date: U[keep[x.j]].date, text: U[keep[x.j]].text, sim: +x.s.toFixed(3), seq: U[keep[x.j]].seq }))
