@@ -40,3 +40,4 @@ footer { color: var(--soft); font-size: .9rem; padding-block: 0 3rem }
 @media (min-width: 60rem) { .opening { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start } .ask { margin-top: 2.7rem } .opening .stanza li { grid-template-columns: 6.5rem 1fr } .opening .stanza q { font-size: 1.1rem } }
 [hidden] { display: none !important }
 .stanza li.plain { grid-template-columns: 1fr }
+.pick { margin: 0 0 1.4rem } .pick [aria-pressed=true] { background: var(--blue); color: var(--paper) }

@@ -35,12 +35,13 @@
     <div class="row">
       <button id="go" type="button">Find my refrains</button>
       <label class="file">Choose files<input id="files" type="file" multiple accept=".txt,.md,.markdown,text/plain"></label>
-      <button id="back" type="button" class="quiet" hidden>Back to Samuel Pepys</button>
+      <button id="back" type="button" class="quiet" hidden>Back to the examples</button>
     </div>
     <p id="status" role="status"></p>
     <progress id="bar" max="1" value="0" hidden></progress>
   </section>
   <section aria-labelledby="score-h">
+    <div class="row pick" id="pick" role="group" aria-label="Whose writing"></div>
     <h2 id="score-h"></h2>
     <div class="axis" aria-hidden="true" id="axis"></div>
     <ol id="score"></ol>
@@ -48,7 +49,7 @@
 </main>
 <footer>
   <p>Refrain only quotes. It never writes, so every sentence here is one the writer wrote.</p>
-  <p>The diary of Samuel Pepys, 1660 to 1669, is in the public domain (Wheatley edition, Project Gutenberg 4200). Sentences are compared with all-MiniLM-L6-v2, running in your browser.</p>
+  <p>Both examples are in the public domain: the diary of Samuel Pepys (Project Gutenberg 4200) and The Journal of a Disappointed Man (Project Gutenberg 39585). Sentences are compared with all-MiniLM-L6-v2, running in your browser.</p>
 </footer>
 <script type="module" src="/src/main.ts"></script>
 </body>

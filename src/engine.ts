@@ -45,14 +45,23 @@ export function dateInName(name: string): string {
   return m ? iso(+m[1], +m[2], +m[3]) : ''
 }
 
+/** Many diaries print the year once and then only "January 10." */
+function dateWithoutYear(line: string, year: number): { date: string; rest: string } | null {
+  let m = line.match(new RegExp(LEAD + `(${MON})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?=[\\]_*)]*(?:[.,:;–—-]|\\s*$))`, 'i')), date = m ? iso(year, monthOf(m[1]), +m[2]) : ''
+  if (!date) { m = line.match(new RegExp(LEAD + `(\\d{1,2})(?:st|nd|rd|th)?\\s+(${MON})(?=[\\]_*)]*(?:[.,:;–—-]|\\s*$))`, 'i')); date = m ? iso(year, monthOf(m[2]), +m[1]) : '' }
+  return m && date ? { date, rest: line.slice(m[0].length).replace(/^[\s\])*_:.,–—-]+/, '') } : null
+}
+
 /** Split raw writing into dated entries. Undated text keeps date '', one entry per paragraph. */
 export function entries(raw: string, fallback = ''): { date: string; text: string }[] {
   const out: { date: string; text: string }[] = []
-  let date = fallback, buf: string[] = []
+  let date = fallback, buf: string[] = [], year = +fallback.slice(0, 4)
   const flush = () => { const text = buf.join('\n').trim(); if (date) { if (text) out.push({ date, text }) } else for (const p of text.split(/\n\s*\n/)) if (p.trim()) out.push({ date, text: p.trim() }); buf = [] }
   for (const line of raw.replace(/\r/g, '').split('\n')) {
-    const d = dateAtStart(line)
-    if (d) { flush(); date = d.date; if (d.rest) buf.push(d.rest) } else buf.push(line)
+    const y = line.match(/^[\s#*_[(]*(1[5-9]\d\d|20\d\d)[\s.*_\])]*$/)
+    if (y) { flush(); year = +y[1]; continue }
+    const d = dateAtStart(line) ?? (year ? dateWithoutYear(line, year) : null)
+    if (d) { flush(); year = +d.date.slice(0, 4); date = d.date; if (d.rest) buf.push(d.rest) } else buf.push(line)
   }
   flush()
   return out
@@ -103,6 +112,7 @@ const top3 = (E: Float32Array, i: number, P: Float32Array, n: number) => {
 export function voice(s: string): number {
   if (/\b(tells?|told|says?|said) me\b/i.test(s) || /^(and |but |so |that )*(he|she|they|it is said)\b/i.test(s) || /\bI (hear|heard)\b/.test(s)) return -.25
   if (/\bI (do |am |did |was |have |will |shall |must |can|could |'?ll )?(\w+ )?(resolv|vow|promis|swor|sworn|oath|regret|wish|love|loath|hate|cannot|can't|need to|have to|must|never|always|afraid|asham|troubl|worr|proud|content|happy|sad|tired|guilt|bless|thank|sorry)/i.test(s) || /\bmy (vows?|oaths?|promises?|heart|mind|life|self|folly|fault|pain|health)\b/i.test(s)) return .08
+  if (/["“”]|\d$/.test(s)) return -.1 // dialogue and list fragments
   return /\bI\b/.test(s) ? 0 : -.12
 }
 
@@ -110,6 +120,18 @@ export interface Options { limit?: number; max?: number; threshold?: number }
 
 /** Find the thoughts that keep coming back. E holds one 384-number vector per unit, P the INNER then ROUTINE vectors. */
 export function refrains(U: Unit[], E: Float32Array, P: Float32Array, opt: Options = {}, tick?: (f: number) => void): Refrain[] {
+  // A shorter or more varied text repeats itself less closely, so listen more loosely until enough is heard.
+  const steps = opt.threshold ? [opt.threshold] : [.5, .45, .4, .36], enough = 12
+  let best: Refrain[] = []
+  for (const threshold of steps) {
+    const r = search(U, E, P, { ...opt, threshold }, tick)
+    if (r.length > best.length) best = r
+    if (best.length >= enough) break
+  }
+  return best
+}
+
+function search(U: Unit[], E: Float32Array, P: Float32Array, opt: Options = {}, tick?: (f: number) => void): Refrain[] {
   const { limit = 5000, max = 24, threshold: T = .5 } = opt
   const N = U.length
   const inner = new Float32Array(N), words = U.map(u => content(u.text))

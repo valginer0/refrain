@@ -42,8 +42,8 @@ async function embed(T: string[], tick?: (f: number) => void) {
 
 let pool: { text: string[]; date: string[]; V: Float32Array | Int8Array } | null = null
 
-async function pepys() {
-  const [s, v] = await Promise.all([fetch('/pepys/sentences.json').then(r => r.json()), fetch('/pepys/vectors.bin').then(r => r.arrayBuffer())])
+async function open(name: string) {
+  const [s, v] = await Promise.all([fetch(`/examples/${name}/sentences.json`).then(r => r.json()), fetch(`/examples/${name}/vectors.bin`).then(r => r.arrayBuffer())])
   return { date: s.map((x: string[]) => x[0]), text: s.map((x: string[]) => x[1]), V: new Int8Array(v) }
 }
 
@@ -65,8 +65,7 @@ self.onmessage = async ({ data: m }: MessageEvent) => {
       pool = { date: U.map(u => u.date), text: U.map(u => u.text), V }
       postMessage({ type: 'found', refrains: R, sentences: U.length, total, entries: es.length, seconds: (performance.now() - t0) / 1000 })
     } else if (m.type === 'ask') {
-      if (m.example) pool = null
-      const P = m.example ? (example ??= await pepys()) : pool
+      const P = m.example ? (shelf[m.example] ??= await open(m.example)) : pool
       if (!P) return postMessage({ type: 'hits', hits: [] })
       const q = await embed([hideNames(m.q)]), S = new Float32Array(P.text.length)
       const scale = P.V instanceof Int8Array ? 400 : 1
@@ -78,4 +77,4 @@ self.onmessage = async ({ data: m }: MessageEvent) => {
     }
   } catch (e) { postMessage({ type: 'error', message: String((e as Error)?.message ?? e) }) }
 }
-let example: any = null
+const shelf: Record<string, any> = {}

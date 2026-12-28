@@ -10,3 +10,4 @@ test('units keep only first person', () => assert.deepEqual(units([{ date: '', t
 test('names', () => { assert.equal(hideNames('I went with Sir W Batten and Mr Pepys to see them'), 'I went with someone to see them'); assert.match(hideNames('Then I prayed to God'), /God/) })
 test('voice', () => { assert.ok(voice('He tells me I am right') < 0); assert.ok(voice('I resolve to do better') > 0) })
 test('undated text splits into paragraphs', () => assert.equal(entries('one\n\ntwo\nstill two\n\nthree').length, 3))
+test('year printed once', () => assert.deepEqual(entries('1910\nJanuary 10.\nBetter today\nMay 3 people came\n_February 2._ Cold').map(e => [e.date, e.text]), [['1910-01-10', 'Better today\nMay 3 people came'], ['1910-02-02', 'Cold']]))

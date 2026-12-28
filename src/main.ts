@@ -7,7 +7,7 @@ import { nice, tidy } from './text'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', text = '') => { const e = document.createElement(t); if (cls) e.className = cls; if (text) e.textContent = text; return e }
-let worker: Worker | null = null, example = true, who = 'Samuel Pepys'
+let worker: Worker | null = null, example = 'pepys', who = ''
 const W = () => { if (!worker) { worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); worker.onmessage = onMsg; worker.onerror = () => fail('The reader could not start in this browser.') } return worker }
 
 const t = (d: string) => +new Date(d + 'T12:00:00Z')
@@ -43,14 +43,22 @@ function show(R: Refrain[], years: string) {
   })
 }
 
-async function showExample() {
-  example = true; who = 'Samuel Pepys'
-  $('lede').textContent = 'Samuel Pepys kept a diary for nine years. These are the thoughts that kept coming back, found by meaning, not by matching words. Each dot is a month when he wrote one again.'
-  $('ask-l').textContent = 'Did he ever say this? Write a thought in your own words.'
-  ;($('q') as HTMLInputElement).placeholder = 'I should spend less money'
-  $('back').hidden = true; $('hits').replaceChildren(); $('ask-status').textContent = ''
-  show(await fetch('/pepys/refrains.json').then(r => r.json()), 'What Samuel Pepys kept saying')
+const EXAMPLES: Record<string, { who: string; lede: string; ask: string }> = {
+  pepys: { who: 'Samuel Pepys', lede: 'Samuel Pepys kept a diary for nine years in the 1660s.', ask: 'I should spend less money' },
+  barbellion: { who: 'W. N. P. Barbellion', lede: 'W. N. P. Barbellion, a young naturalist, kept a journal from 1903 to 1917 while an illness closed in on him.', ask: 'My illness spoils my ambitions' },
 }
+async function showExample(name = 'pepys') {
+  const x = EXAMPLES[name]; example = name; who = x.who
+  $('lede').textContent = `${x.lede} These are the thoughts that kept coming back, found by meaning, not by matching words. Each dot is a month when he wrote one again.`
+  $('ask-l').textContent = 'Did he ever say this? Write a thought in your own words.'
+  ;($('q') as HTMLInputElement).placeholder = x.ask; ($('q') as HTMLInputElement).value = ''
+  $('back').hidden = true; $('hits').replaceChildren(); $('ask-status').textContent = ''
+  $('pick').hidden = false
+  for (const b of $('pick').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.x === name))
+  const R = await fetch(`/examples/${name}/refrains.json`).then(r => r.json())
+  if (example === name) show(R, `What ${x.who} kept saying`)
+}
+for (const [k, x] of Object.entries(EXAMPLES)) { const b = el('button', 'quiet', x.who); b.type = 'button'; b.dataset.x = k; b.onclick = () => showExample(k); $('pick').append(b) }
 
 const say = (s: string) => { $('status').textContent = s }
 const fail = (s: string) => { say(s); $('ask-status').textContent = ''; ($('bar') as HTMLProgressElement).hidden = true; ($('go') as HTMLButtonElement).disabled = false }
@@ -66,8 +74,8 @@ function onMsg({ data: m }: MessageEvent) {
   else if (m.type === 'found') {
     bar.hidden = true; ($('go') as HTMLButtonElement).disabled = false
     if (!m.refrains.length) return say('Nothing in this text came back often enough. Try adding more of your writing.')
-    say(`Read ${m.sentences.toLocaleString('en-US')} sentences in ${Math.round(m.seconds)} seconds, all on this device.`)
-    example = false; who = ''
+    say(`Read ${m.sentences.toLocaleString('en-US')} sentences in ${Math.round(m.seconds)} seconds, all on this device.${m.sentences < 600 ? ' This is a short text, so the matches are looser. More writing gives better ones.' : ''}`)
+    example = ''; who = ''; $('pick').hidden = true; ($('q') as HTMLInputElement).value = ''
     $('lede').textContent = 'These are the thoughts that kept coming back in your writing.' + (m.refrains.some((r: Refrain) => r.first) ? ' Each dot is a month when you wrote one again.' : ' Add dates to see them on a timeline.')
     $('ask-l').textContent = 'Have I said this before? Write a thought in your own words.'
     ;($('q') as HTMLInputElement).placeholder = ''
