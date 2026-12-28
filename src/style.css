@@ -1,0 +1,40 @@
+:root { --paper: #f3f4f0; --ink: #1b2230; --soft: #59616f; --blue: #203a63; --rule: #c3c8cc; --gold: #b77a00; --field: #fff; color-scheme: light dark;
+  --fell: "IM Fell DW Pica", "Iowan Old Style", Georgia, serif; --ui: "Schibsted Grotesk Variable", system-ui, sans-serif }
+@media (prefers-color-scheme: dark) { :root { --paper: #131a26; --ink: #e9ebe6; --soft: #a4acb8; --blue: #a9c3ee; --rule: #3a4558; --gold: #f0b429; --field: #1c2534 } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 var(--ui) }
+.top, main, footer { max-width: 68rem; margin: 0 auto; padding-inline: 1.25rem }
+.top { display: flex; justify-content: space-between; align-items: center; padding-block: 1rem }
+.brand { font: 1.6rem/1 var(--fell); color: var(--blue); text-decoration: none }
+h1 { font: clamp(2.4rem, 7vw, 4.6rem)/1.02 var(--fell); margin: 2.2rem 0 1rem; max-width: 14ch; text-wrap: balance; color: var(--blue) }
+h2 { font: 1.9rem/1.15 var(--fell); margin: 0 0 1rem; color: var(--blue) }
+p { max-width: 62ch; margin: 0 0 1rem }
+section { margin-bottom: 3.25rem }
+button, .file { font: 600 .95rem/1 var(--ui); padding: .8rem 1.1rem; min-height: 2.75rem; border: 1px solid var(--blue); border-radius: 3px; background: var(--blue); color: var(--paper); cursor: pointer }
+.quiet, .file { background: none; color: var(--blue) }
+button:disabled { opacity: .5; cursor: default }
+.file { display: inline-flex; align-items: center } .file input { position: absolute; opacity: 0; width: 1px; height: 1px }
+:focus-visible, .file:focus-within { outline: 3px solid var(--gold); outline-offset: 2px }
+label { display: block; margin-bottom: .5rem }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; margin: .75rem 0 } .row label { margin: 0 }
+textarea, input[type=text] { width: 100%; font: 1.15rem/1.45 var(--fell); color: var(--ink); background: var(--field); border: 1px solid var(--rule); border-radius: 3px; padding: .7rem .8rem }
+input[type=text] { flex: 1 1 16rem; width: auto; min-width: 0 }
+progress { width: 100%; max-width: 30rem; accent-color: var(--blue) }
+[role=status]:empty { display: none }
+ol { list-style: none; margin: 0; padding: 0 }
+.axis { position: relative; height: 1.5rem; font-size: .85rem; color: var(--soft); font-variant-numeric: tabular-nums } .axis span { position: absolute }
+#score > li { border-top: 1px solid var(--rule) } #score > li:last-child { border-bottom: 1px solid var(--rule) }
+summary { list-style: none; cursor: pointer; padding: 1.1rem 0 1rem; display: grid; grid-template-columns: 1fr auto; gap: .4rem 1.5rem; align-items: baseline }
+summary::-webkit-details-marker { display: none }
+.title { font: 1.45rem/1.25 var(--fell); text-wrap: pretty } summary:hover .title { color: var(--blue) }
+.count { color: var(--soft); font-size: .9rem; text-align: right; max-width: 14rem }
+.staff { grid-column: 1 / -1; position: relative; height: 1.1rem; background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat }
+.staff i { position: absolute; top: 50%; width: .7rem; height: .7rem; margin: -.35rem; border-radius: 50%; background: var(--blue); opacity: .85 } .ann .staff i { background: var(--gold) }
+.stanza li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: .35rem 0 }
+.stanza time { color: var(--soft); font-size: .9rem; padding-top: .2rem}
+.stanza q { font: 1.2rem/1.4 var(--fell); quotes: none; max-width: 60ch; overflow-wrap: anywhere }
+details .quiet { margin: .8rem 0 1.6rem }
+footer { color: var(--soft); font-size: .9rem; padding-block: 0 3rem }
+@media (max-width: 34rem) { .stanza li { grid-template-columns: 1fr; gap: 0 } summary { grid-template-columns: 1fr } .count { text-align: left; max-width: none } .title { font-size: 1.3rem } }
+@media (max-width: 40rem) { .axis span:nth-child(even) { display: none } }
+@media (min-width: 60rem) { .opening { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: start } .ask { margin-top: 2.7rem } .opening .stanza li { grid-template-columns: 6.5rem 1fr } .opening .stanza q { font-size: 1.1rem } }

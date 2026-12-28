@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The browser itself blocks this page from contacting any other address. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; form-action 'none'">
+<title>Refrain: the things you keep telling yourself</title>
+<meta name="description" content="Give it years of your own writing. It finds the thoughts you keep coming back to. Nothing leaves your device.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23203a63'/><g fill='%23f3f4f0'><circle cx='8' cy='20' r='3.4'/><circle cx='16' cy='12' r='3.4'/><circle cx='24' cy='20' r='3.4'/></g></svg>">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">Refrain</a>
+  <button id="open-own" type="button">Use my own writing</button>
+</header>
+<main>
+  <div class="opening">
+  <section class="intro">
+    <h1>The things you keep telling yourself</h1>
+    <p id="lede"></p>
+  </section>
+  <section class="ask" aria-labelledby="ask-l">
+    <label id="ask-l" for="q"></label>
+    <div class="row"><input id="q" type="text" autocomplete="off"><button id="ask" type="button">Look</button></div>
+    <p id="ask-status" role="status"></p>
+    <ol id="hits" class="stanza"></ol>
+  </section>
+  </div>
+  <section id="own" hidden aria-labelledby="own-h">
+    <h2 id="own-h">Your own writing</h2>
+    <p>Paste a diary, notes or letters, or choose text files. Your words are read by a small model inside this page. The page is not allowed to send them anywhere.</p>
+    <label for="paste">Your text. Start each entry with its date, for example 2024-03-09 or March 9, 2024.</label>
+    <textarea id="paste" rows="9" spellcheck="false"></textarea>
+    <div class="row">
+      <button id="go" type="button">Find my refrains</button>
+      <label class="file">Choose files<input id="files" type="file" multiple accept=".txt,.md,.markdown,text/plain"></label>
+      <button id="back" type="button" class="quiet" hidden>Back to Samuel Pepys</button>
+    </div>
+    <p id="status" role="status"></p>
+    <progress id="bar" max="1" value="0" hidden></progress>
+  </section>
+  <section aria-labelledby="score-h">
+    <h2 id="score-h"></h2>
+    <div class="axis" aria-hidden="true" id="axis"></div>
+    <ol id="score"></ol>
+  </section>
+</main>
+<footer>
+  <p>Refrain only quotes. It never writes, so every sentence here is one the writer wrote.</p>
+  <p>The diary of Samuel Pepys, 1660 to 1669, is in the public domain (Wheatley edition, Project Gutenberg 4200). Sentences are compared with all-MiniLM-L6-v2, running in your browser.</p>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

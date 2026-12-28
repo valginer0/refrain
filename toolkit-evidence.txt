@@ -1,0 +1,11 @@
+  Installed aws-amplify (v3) to Claude Code — ~/.claude/skills.
+{
+    "skills": [
+        {
+            "agent": "Claude Code",
+            "name": "aws-amplify",
+            "path": "/root/.claude/skills/aws-amplify/SKILL.md"
+        }
+    ]
+}
+

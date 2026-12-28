@@ -1,0 +1,27 @@
+# Refrain
+
+The things you keep telling yourself. Give Refrain years of your own writing and it finds the thoughts you keep coming back to, in different words, across time.
+
+- **It only quotes.** No text is generated.
+- **Nothing leaves the device.** The model runs in the page, and the page's security policy (`connect-src 'self'`) stops it from contacting any other address.
+- **Costs nothing to run.** It is a static site on AWS Amplify.
+
+## Run
+
+    npm ci
+    npm run dev      # or: npm run build && npm run preview
+    npm test
+
+## How it works
+
+1. `src/engine.ts` splits writing into dated entries and keeps the sentences where the writer speaks about themselves.
+2. Names are hidden, so sentences group by thought and not by who is in them.
+3. `src/embedder.ts` turns each sentence into 384 numbers with all-MiniLM-L6-v2. Up to four copies run side by side.
+4. Sentences are ranked by how close they are to an inner thought ("I promised myself I would stop") and how far from routine ("I went to the office").
+5. Close sentences from different months become a refrain. If it returns on the same calendar day in four or more years, it is marked as an anniversary.
+
+## The example
+
+`scripts/pepys-text.py`, `units.ts`, `embed.mjs`, `find.ts` and `pack.ts`, run in that order, rebuild `public/pepys` from Project Gutenberg book 4200.
+
+Credits: diary of Samuel Pepys (Wheatley edition, public domain), all-MiniLM-L6-v2 and Transformers.js (Apache 2.0), ONNX Runtime (MIT), IM Fell DW Pica and Schibsted Grotesk (SIL Open Font License).
