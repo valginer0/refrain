@@ -45,11 +45,11 @@ export function dateInName(name: string): string {
   return m ? iso(+m[1], +m[2], +m[3]) : ''
 }
 
-/** Split raw writing into dated entries. Undated text keeps date ''. */
+/** Split raw writing into dated entries. Undated text keeps date '', one entry per paragraph. */
 export function entries(raw: string, fallback = ''): { date: string; text: string }[] {
   const out: { date: string; text: string }[] = []
   let date = fallback, buf: string[] = []
-  const flush = () => { const text = buf.join('\n').trim(); if (text) out.push({ date, text }); buf = [] }
+  const flush = () => { const text = buf.join('\n').trim(); if (date) { if (text) out.push({ date, text }) } else for (const p of text.split(/\n\s*\n/)) if (p.trim()) out.push({ date, text: p.trim() }); buf = [] }
   for (const line of raw.replace(/\r/g, '').split('\n')) {
     const d = dateAtStart(line)
     if (d) { flush(); date = d.date; if (d.rest) buf.push(d.rest) } else buf.push(line)

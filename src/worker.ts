@@ -3,30 +3,40 @@ import { units, entries, dateInName, hideNames, refrains, INNER, ROUTINE, type U
 const team: Worker[] = []
 const waiting = new Map<number, { ok: (v: Float32Array) => void; no: (e: Error) => void }>()
 let ticket = 0
-function hire(n: number) {
-  while (team.length < n) {
-    const w = new Worker(new URL('./embedder.ts', import.meta.url), { type: 'module' })
-    w.onmessage = ({ data: m }) => { const p = waiting.get(m.id); waiting.delete(m.id); m.error ? p?.no(new Error(m.error)) : p?.ok(m.v) }
-    w.onerror = () => { for (const p of waiting.values()) p.no(new Error('the model could not start')); waiting.clear() }
-    team.push(w)
-  }
+function hire() {
+  const w = new Worker(new URL('./embedder.ts', import.meta.url), { type: 'module' })
+  w.onmessage = ({ data: m }) => { const p = waiting.get(m.id); waiting.delete(m.id); m.error ? p?.no(new Error(m.error)) : p?.ok(m.v) }
+  w.onerror = () => { for (const p of waiting.values()) p.no(new Error('the model could not start')); waiting.clear() }
+  return w
 }
 const send = (w: Worker, texts: string[]) => new Promise<Float32Array>((ok, no) => { waiting.set(++ticket, { ok, no }); w.postMessage({ id: ticket, texts }) })
 
 async function embed(T: string[], tick?: (f: number) => void) {
   const small = ((navigator as any).deviceMemory ?? 8) < 4
-  hire(T.length < 200 ? 1 : Math.max(1, Math.min(small ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1)))
+  const size = T.length < 200 ? 1 : Math.max(1, Math.min(small ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1))
   const E = new Float32Array(T.length * 384), B = 32
   const o = T.map((_, i) => i).sort((a, b) => T[a].length - T[b].length), jobs: number[][] = []
   for (let k = 0; k < o.length; k += B) jobs.push(o.slice(k, k + B))
   const all = jobs.length; let done = 0
-  await Promise.all(team.map(async w => {
+  const work = async (w: Worker) => {
     for (let ix = jobs.pop(); ix; ix = jobs.pop()) {
       const v = await send(w, ix.map(i => T[i]))
       ix.forEach((i, j) => E.set(v.subarray(j * 384, j * 384 + 384), i * 384))
       tick?.(++done / all)
     }
-  }))
+  }
+  // Start helpers one after another. The first downloads the model, the rest find it in the browser's cache.
+  // Started together, they download it several times over, and Chrome can fail the download.
+  const running: Promise<void>[] = []
+  for (let k = 0; k < size && jobs.length; k++) {
+    if (!team[k]) {
+      const w = hire()
+      try { await send(w, ['ready']) } catch (e) { w.terminate(); if (!team.length) throw e; break }
+      team.push(w)
+    }
+    const job = work(team[k]); job.catch(() => {}); running.push(job)
+  }
+  await Promise.all(running)
   return E
 }
 

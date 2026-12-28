@@ -9,3 +9,4 @@ test('entries keep text on the date line', () => assert.deepEqual(entries('2024-
 test('units keep only first person', () => assert.deepEqual(units([{ date: '', text: 'I should really call my mother more often. The weather was cold and grey all day.' }]).map(u => u.text), ['I should really call my mother more often']))
 test('names', () => { assert.equal(hideNames('I went with Sir W Batten and Mr Pepys to see them'), 'I went with someone to see them'); assert.match(hideNames('Then I prayed to God'), /God/) })
 test('voice', () => { assert.ok(voice('He tells me I am right') < 0); assert.ok(voice('I resolve to do better') > 0) })
+test('undated text splits into paragraphs', () => assert.equal(entries('one\n\ntwo\nstill two\n\nthree').length, 3))

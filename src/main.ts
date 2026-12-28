@@ -16,7 +16,7 @@ let A = 0, B = 1
 function stanza(lines: Line[], many = 9) {
   const ol = el('ol', 'stanza')
   const best = [...lines].sort((a, b) => b.sim - a.sim).slice(0, many).sort((a, b) => a.date < b.date ? -1 : 1)
-  for (const l of best) { const li = el('li'); const d = el('time', '', nice(l.date)); if (l.date) d.dateTime = l.date; li.append(d, el('q', '', tidy(l.text))); ol.append(li) }
+  for (const l of best) { const li = el('li'); if (l.date) { const d = el('time', '', nice(l.date)); d.dateTime = l.date; li.append(d) } else li.className = 'plain'; li.append(el('q', '', tidy(l.text))); ol.append(li) }
   return ol
 }
 
@@ -33,6 +33,7 @@ function show(R: Refrain[], years: string) {
     if (r.kind === 'anniversary') li.className = 'ann'
     for (const l of r.lines) if (l.date) { const n = el('i'); n.style.left = (t(l.date) - A) / (B - A) * 100 + '%'; staff.append(n) }
     staff.setAttribute('role', 'img'); staff.setAttribute('aria-label', `Came back in ${r.periods} different ${r.first ? 'months' : 'entries'}${r.first ? `, from ${nice(r.first)} to ${nice(r.last)}` : ''}`)
+    if (!staff.childElementCount) staff.hidden = true
     const count = el('span', 'count', `${r.periods} ${r.first ? 'months' : 'entries'}${r.kind === 'anniversary' ? `, ${r.years} times on ${new Date(`2024-${r.day}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' })}` : ''}`)
     sum.append(el('span', 'title', tidy(r.title)), count, staff)
     const b = el('button', 'quiet', 'Save as a poster'); b.type = 'button'
@@ -67,7 +68,7 @@ function onMsg({ data: m }: MessageEvent) {
     if (!m.refrains.length) return say('Nothing in this text came back often enough. Try adding more of your writing.')
     say(`Read ${m.sentences.toLocaleString('en-US')} sentences in ${Math.round(m.seconds)} seconds, all on this device.`)
     example = false; who = ''
-    $('lede').textContent = 'These are the thoughts that kept coming back in your writing. Each dot is a month when you wrote one again.'
+    $('lede').textContent = 'These are the thoughts that kept coming back in your writing.' + (m.refrains.some((r: Refrain) => r.first) ? ' Each dot is a month when you wrote one again.' : ' Add dates to see them on a timeline.')
     $('ask-l').textContent = 'Have I said this before? Write a thought in your own words.'
     ;($('q') as HTMLInputElement).placeholder = ''
     $('back').hidden = false; $('hits').replaceChildren(); $('ask-status').textContent = ''
