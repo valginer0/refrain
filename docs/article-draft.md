@@ -32,7 +32,7 @@ A second step ranks sentences by how close they are to an inner thought, such as
 
 ## A tip for builders
 
-You can run a small model several times in parallel without special server headers. Browsers only allow multithreaded WebAssembly on pages served with two extra headers. We start several web workers instead, each with its own single-threaded copy. Two years of diary, 2,800 sentences, went from 50 seconds to about 20.
+You can run a small model several times in parallel without special server headers. Browsers only allow multithreaded WebAssembly on pages served with two extra headers. We start several web workers instead, each with its own single-threaded copy. Two years of diary, 2,800 sentences, went from 50 seconds to under 25.
 
 The second tip took us longer to see. Compressed models round their numbers to fit whatever batch they are given, so a sentence came out slightly differently depending on which sentences it was grouped with. The same diary could give a different list of refrains after we removed a few headings. We now send one sentence at a time. In our test it was just as fast (2.4 seconds for 1,200 sentences, against 2.6 in batches of 32), and the same writing always gives the same answer.
 
