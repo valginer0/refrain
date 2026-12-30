@@ -27,11 +27,11 @@ test('a repeated thought is found once, repeated routine is not', () => {
 })
 test('one 25/12 settles the order of day and month for the whole diary', () => {
   assert.deepEqual(entries('05/12/2023 a\n25/12/2023 b').map(e => e.date), ['2023-12-05', '2023-12-25'])
-  assert.deepEqual(entries('05/12/2023 a\n05/25/2023 b').map(e => e.date), ['2023-05-12', '2023-05-25']); assert.equal(dayFirst('I ate 25/12/2023'), false)
+  assert.deepEqual(entries('05/12/2023 a\n05/25/2023 b').map(e => e.date), ['2023-05-12', '2023-05-25']); assert.deepEqual(entries('Tue, 05/12/2023 a\nMon, 25/12/2023 b').map(e => e.date), ['2023-12-05', '2023-12-25']); assert.equal(dayFirst('I ate 25/12/2023'), false)
 })
 test('things that only look like dates', () => {
   for (const s of ['1234-12-1234', '2024-03-100 items', '2024-02-30 x', '9912-01-05 x']) assert.equal(dateAtStart(s), null, s)
-  assert.equal(dateInName('backup_9912010512.txt'), ''); assert.deepEqual(dateAtStart('2024-03-09T14:30:00 I felt it'), { date: '2024-03-09', rest: 'I felt it' })
+  assert.equal(dateInName('backup_9912010512.txt'), ''); assert.deepEqual(dateAtStart('2024-03-09T14:30:00 I felt it'), { date: '2024-03-09', rest: 'I felt it' }); assert.equal(dateAtStart('2024-03-09T14:30:00-05:00 I felt it')?.rest, 'I felt it')
   assert.equal(entries('1910\nJanuary 10.\nA\n1911\nB').at(-1)!.date, '')
 })
 test('quotes stay as written', () => {

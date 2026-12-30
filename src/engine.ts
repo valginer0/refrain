@@ -26,12 +26,12 @@ const MON = '(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?
 const LEAD = '^[\\s#>*_\\-\\[(]*(?:(?:Mon|Tues?|Wed(?:nes)?|Thu(?:rs)?|Fri|Sat(?:ur)?|Sun)(?:day)?\\.?,?\\s+)?'
 
 /** 5/12/2023 is May 12 or December 5. One 25/12/2023 anywhere in the text settles it. */
-export const dayFirst = (raw: string) => [...raw.matchAll(/^[\s#>*_[(-]*(\d{1,2})\/(\d{1,2})\/\d{4}(?!\d)/gm)].some(m => +m[1] > 12 && +m[2] <= 12)
+export const dayFirst = (raw: string) => [...raw.matchAll(new RegExp(LEAD + '(\\d{1,2})/(\\d{1,2})/\\d{4}(?!\\d)', 'gim'))].some(m => +m[1] > 12 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12)
 
 /** A date at the start of a line (a diary heading), or null */
 export function dateAtStart(line: string, dmy = false): { date: string; rest: string } | null {
   const tries: [RegExp, (m: RegExpMatchArray) => string][] = [
-    [new RegExp(LEAD + '(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})(?!\\d)(?:T[\\d:.]+Z?)?', 'i'), m => iso(+m[1], +m[2], +m[3])],
+    [new RegExp(LEAD + '(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})(?!\\d)(?:T[\\d:.]+(?:Z|[+-]\\d{2}:?\\d{2})?)?', 'i'), m => iso(+m[1], +m[2], +m[3])],
     [new RegExp(LEAD + `(${MON})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})(?!\\d)`, 'i'), m => iso(+m[3], monthOf(m[1]), +m[2])],
     [new RegExp(LEAD + `(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(${MON})\\.?,?\\s+(\\d{4})(?!\\d)`, 'i'), m => iso(+m[3], monthOf(m[2]), +m[1])],
     [new RegExp(LEAD + '(\\d{1,2})/(\\d{1,2})/(\\d{4})(?!\\d)', 'i'), m => dmy || +m[1] > 12 ? iso(+m[3], +m[2], +m[1]) : iso(+m[3], +m[1], +m[2])],

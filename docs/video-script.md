@@ -7,7 +7,7 @@ The narrator must say "Peeps" for Pepys (the scripts respell it). Rules: say the
 | 0:00 | The first refrain, closed. Four gold dots land on March 26 | On March 26, 1660, Samuel Pepys wrote that it was two years since a surgeon cut out his bladder stone. |
 | 0:09 | Refrain opens, his sentences appear one by one | He wrote it again in 1661. And 1663. And 1665. Nobody told this program that the date mattered. It noticed. |
 | 0:21 | Title: The things you keep telling yourself | This is Refrain, made for the AWS Amplify your Ideas Competition. It finds the things you keep telling yourself. |
-| 0:31 | Money refrain opens, £100 to £4,600 | Here is Pepys counting his money, from a hundred pounds to over four thousand. |
+| 0:31 | Money refrain opens, showing nine of its 32 lines | Here is Pepys counting his money, month after month, for seven years. |
 | 0:40 | Vows refrain opens | And here are his vows to give up wine and plays. He keeps having to renew them. |
 | 0:47 | Search box: "I should spend less money". Results appear | You can ask whether he ever said something, in your own words. It looks for the meaning, so the words don't have to match. |
 | 1:00 | Switch to Barbellion, first refrain opens | It works for quieter lives too. This is a young naturalist, in 1913 and 1914, arguing with himself about love. |
