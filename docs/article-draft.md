@@ -67,3 +67,5 @@ Refrain was built by AI agents working for one person, using the AWS Amplify ski
 - Live site: https://refrain.amplify.app
 - Code: https://github.com/valginer0/refrain
 - Video: https://youtu.be/_Pb0YfzaJis
+- License: MIT
+- Proof of the Amplify skill: [the install output](https://github.com/valginer0/refrain/blob/main/docs/toolkit-install.txt), `Installed aws-amplify (v3) to Claude Code`
