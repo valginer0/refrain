@@ -66,4 +66,4 @@ Refrain was built by AI agents working for one person, using the AWS Amplify ski
 
 - Live site: https://refrain.amplify.app
 - Code: https://github.com/valginer0/refrain
-- Video: [added when it is on YouTube]
+- Video: https://youtu.be/_Pb0YfzaJis

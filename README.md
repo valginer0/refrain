@@ -1,6 +1,6 @@
 # Refrain
 
-Live: https://refrain.amplify.app
+Live: https://refrain.amplify.app · Video: https://youtu.be/_Pb0YfzaJis
 
 The things you keep telling yourself. Give Refrain years of your own writing and it finds the thoughts you keep coming back to, in different words, across time.
 
