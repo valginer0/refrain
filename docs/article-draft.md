@@ -20,6 +20,8 @@ You can try it on two real people: Pepys, who counts his money from £40 to £6,
 
 The site is static and runs on AWS Amplify. A 23 MB language model, all-MiniLM-L6-v2, runs in the browser with WebAssembly and turns each sentence into 384 numbers. Sentences with similar meanings get similar numbers. Refrain groups the ones that return in different months.
 
+On our test, four years of diary with a few sentences a month were read in one second. The first search took three seconds, model download included.
+
 The page's own security policy forbids it from contacting any other address. The browser enforces that, so you don't have to take our word for it.
 
 ## The aha moment
@@ -44,11 +46,15 @@ We tested on a 1660s diary first, and that hid a problem. Barbellion's journal i
 
 Then we tried a modern writer: an openly licensed blog kept from 1998 to 2014. Two rules had been written with old English in mind. They missed "I've always" and "I'm tired", and they took post titles for thoughts. With both fixed, Refrain found him promising to archive his old files again and again. A public blog is still a weaker match than a private diary, because most of its repeated thoughts are about hobbies.
 
+Last, we made up a small diary with three worries hidden among trains, dinners and dentists. Refrain also proudly reported that the train was late again. Now a group has to be closer to an inner thought than to routine, and a late train is just a late train.
+
 It works best with a year or more of writing in English. With a few pages it finds little, and the page says so.
 
 ## What it costs
 
-[Measured after launch. Plan: $0 on the Amplify Basic plan. The model runs on the visitor's device, so there is no AI bill, however many people use it.]
+$0 a month, on the Amplify Basic plan. There is no server, no database and no AI bill, because the model runs on the visitor's device.
+
+The limit is traffic. A first search downloads about 39 MB, most of it the model and the code that runs it. Basic includes 100 GB a month, so there is room for roughly 2,500 first-time searchers. After that the site pauses until the next month. It doesn't send a bill. Looking at the two examples costs far less, because their results are already prepared.
 
 ## How it was built
 

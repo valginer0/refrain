@@ -172,6 +172,8 @@ function search(U: Unit[], E: Float32Array, P: Float32Array, opt: Options = {}, 
     for (const x of c) { const p = period(x.j); if (!seen.has(p)) { seen.set(p, 1); pick.push(x) } }
     if (pick.length < 4) return { i, score: 0, pick, day: '', ann: 0, kind: 'refrain' as const }
     const m = pick.reduce((a, x) => a + inner[keep[x.j]], 0) / pick.length
+    // On the whole closer to routine than to a thought: "The train was late again" is not a refrain.
+    if (m <= 0) return { i, score: 0, pick, day: '', ann: 0, kind: 'refrain' as const }
     const s = pick.reduce((a, x) => a + x.s, 0) / pick.length
     const best = pick.slice(0, 12)
     // the same calendar day, year after year
@@ -180,7 +182,7 @@ function search(U: Unit[], E: Float32Array, P: Float32Array, opt: Options = {}, 
     // count only sentences that are close to the centre and shown, so the claim can be checked on the page
     const [day, set] = [...days.entries()].sort((a, b) => b[1].size - a[1].size)[0] ?? ['', new Set()], ann = set.size
     return { i, pick, day, ann, kind: ann >= 3 ? 'anniversary' as const : 'refrain' as const,
-      score: Math.log1p(pick.length) * s * Math.max(.1, 1 + 3 * m) * (1 + 5 * pick.reduce((a, x) => a + voice(U[keep[x.j]].text), 0) / pick.length) * (1 - 2.5 * Math.min(.3, wide[i] / n)) * (ann >= 3 ? 1.8 : 1) * (best.length >= 6 ? 1.1 : 1) }
+      score: Math.log1p(pick.length) * s * (1 + 3 * m) * (1 + 5 * pick.reduce((a, x) => a + voice(U[keep[x.j]].text), 0) / pick.length) * (1 - 2.5 * Math.min(.3, wide[i] / n)) * (ann >= 3 ? 1.8 : 1) * (best.length >= 6 ? 1.1 : 1) }
   }).sort((a, b) => b.score - a.score)
 
   const used = new Uint8Array(n), out: Refrain[] = []
