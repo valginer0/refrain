@@ -8,8 +8,6 @@ On March 26, 1660, Samuel Pepys wrote in his diary that it was two years since a
 
 We found this with a program that had not been told the date mattered. The program is called Refrain, and it looks for the things you keep telling yourself.
 
-![Refrain showing Pepys writing about his operation on March 26 in four different years](https://raw.githubusercontent.com/valginer0/refrain/main/docs/images/march-26.png)
-
 ## Why it matters
 
 People who keep a diary write the same thought for years without noticing. Searching won't show it, because you have to know what to search for, and you rarely use the same words twice. "I cannot give her up and yet I do not altogether wish to take her to my heart" and "I don't love her enough for marriage" share almost no words. The same man wrote both, eight months apart.
