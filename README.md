@@ -26,4 +26,4 @@ The things you keep telling yourself. Give Refrain years of your own writing and
 
 `scripts/pepys-text.py` turns Project Gutenberg book 4200 into dated entries. `scripts/build-example.ts` finds the refrains in any text or entries file and, given a name, saves them under `public/examples`. One refrain is left out of the Pepys page by hand, about women he pressed himself on. The rest are as found.
 
-Credits: diary of Samuel Pepys and The Journal of a Disappointed Man by W. N. P. Barbellion (public domain), all-MiniLM-L6-v2 and Transformers.js (Apache 2.0), ONNX Runtime (MIT), IM Fell DW Pica and Schibsted Grotesk (SIL Open Font License).
+Credits: diary of Samuel Pepys and The Journal of a Disappointed Man by W. N. P. Barbellion (public domain), all-MiniLM-L6-v2 and Transformers.js (Apache 2.0), ONNX Runtime (MIT), IM Fell DW Pica and Schibsted Grotesk (SIL Open Font License). Full license texts: `public/THIRD-PARTY-LICENSES.txt`.
