@@ -36,9 +36,11 @@ A second step ranks sentences by how close they are to an inner thought, such as
 
 You can run a small model several times in parallel without special server headers. Browsers only allow multithreaded WebAssembly on pages served with two extra headers. We start several web workers instead, each with its own single-threaded copy. Two years of diary, 2,800 sentences, went from 50 seconds to under 25.
 
-The second tip took us longer to see. Compressed models round their numbers to fit whatever batch they are given, so a sentence came out slightly differently depending on which sentences it was grouped with. The same diary could give a different list of refrains after we removed a few headings. We now send one sentence at a time. In our test it was just as fast (2.4 seconds for 1,200 sentences, against 2.6 in batches of 32), and the same writing always gives the same answer.
+The second tip took us longer to see. Compressed models round their numbers to fit whatever batch they are given, so a sentence came out slightly differently depending on which sentences it was grouped with. We now send one sentence at a time, and the same sentence always gets the same numbers. In our test under Node it was just as fast: 2.4 seconds for 1,200 sentences, against 2.6 in batches of 32.
 
 Start the workers one after another. When we started them together, each one downloaded the model at the same time, and Chrome failed the download. Let the first finish, and the rest find the file in the cache.
+
+The most important tip came from a review of our own code. We had written that the browser's security policy stops the page from contacting other sites. That was true for the page and false for its workers, which are the part that reads the diary. A worker loaded from a file ignores a policy written in the page's HTML. We tested it: the page was blocked, and the workers were not. If you can't set response headers, start the worker from a small blob that imports the real file. It then inherits the page's policy. We checked this in Chromium, Firefox and WebKit, and a test request from a worker is now refused in all three.
 
 ## What we learned, and what we would do differently
 
@@ -46,7 +48,7 @@ We tested on a 1660s diary first, and that hid a problem. Barbellion's journal i
 
 Then we tried a modern writer: an openly licensed blog kept from 1998 to 2014. Two rules had been written with old English in mind. They missed "I've always" and "I'm tired", and they took post titles for thoughts. With both fixed, Refrain found him promising to archive his old files again and again. A public blog is still a weaker match than a private diary, because most of its repeated thoughts are about hobbies.
 
-Last, we made up a small diary with three worries hidden among trains, dinners and dentists. Refrain also proudly reported that the train was late again. Now a group has to be closer to an inner thought than to routine, and a late train is just a late train.
+Last, we made up a small diary with three worries hidden among trains, dinners and dentists. Refrain also proudly reported that the train was late again. Now a group has to lean more toward an inner thought than toward routine, and a late train is just a late train.
 
 It works best with a year or more of writing in English. With a few pages it finds little, and the page says so.
 

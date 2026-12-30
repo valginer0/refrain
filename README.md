@@ -3,7 +3,7 @@
 The things you keep telling yourself. Give Refrain years of your own writing and it finds the thoughts you keep coming back to, in different words, across time.
 
 - **It only quotes.** No text is generated.
-- **Nothing leaves the device.** The model runs in the page, and no code here sends your writing anywhere. As a second lock, the page's security policy (`connect-src 'self'`) makes the browser refuse requests to any other site. The policy alone would still allow requests to Refrain's own host, so read `src/` if you want the full proof: it is about 500 lines.
+- **Nothing leaves the device.** The model runs in the page, and no code here sends your writing anywhere. As a second lock, the page's security policy (`connect-src 'self'`) makes the browser refuse requests to any other site. The policy alone would still allow requests to Refrain's own host, so read `src/` if you want the full proof: it is about 500 lines. Workers don't obey a policy written in the page's HTML unless they are started from a blob, so `src/hire.ts` does that.
 - **Costs nothing to run.** It is a static site on AWS Amplify.
 
 ## Run

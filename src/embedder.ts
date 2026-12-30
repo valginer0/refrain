@@ -1,10 +1,12 @@
 // One copy of the model. Several of these run side by side, which works without special server headers.
 import { pipeline, env } from '@huggingface/transformers'
-env.allowRemoteModels = false
-env.allowLocalModels = true
-env.localModelPath = '/models/'
+// The model comes from Refrain's own files. Full addresses, because this worker's own address is a blob.
+const home = new URL('/', import.meta.url).href
+env.allowLocalModels = false
+env.remoteHost = home
+env.remotePathTemplate = 'models/{model}/'
 const wasm = (env.backends.onnx as any).wasm
-wasm.wasmPaths = '/ort/'
+wasm.wasmPaths = home + 'ort/'
 wasm.numThreads = 1
 const model = pipeline('feature-extraction', 'Xenova/all-MiniLM-L6-v2', { dtype: 'q8', device: 'wasm' })
 self.onmessage = async ({ data: { id, texts } }: MessageEvent) => {

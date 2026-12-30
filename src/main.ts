@@ -2,13 +2,15 @@ import '@fontsource/im-fell-dw-pica/400.css'
 import '@fontsource/im-fell-dw-pica/400-italic.css'
 import '@fontsource-variable/schibsted-grotesk'
 import './style.css'
+import reader from './worker?worker&url'
+import { hire } from './hire'
 import type { Refrain, Line } from './engine'
 import { choose, nice, tidy } from './text'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', text = '') => { const e = document.createElement(t); if (cls) e.className = cls; if (text) e.textContent = text; return e }
 let worker: Worker | null = null, example = 'pepys', who = '', turn = 0
-const W = () => { if (!worker) { worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); worker.onmessage = onMsg; worker.onerror = () => fail('The reader could not start in this browser.') } return worker }
+const W = () => { if (!worker) { worker = hire(reader); worker.onmessage = onMsg; worker.onerror = () => { worker?.terminate(); worker = null; const s = 'The reader stopped working in this browser. Please try again.'; fail(s); if ($('ask-status').textContent) $('ask-status').textContent = s } } return worker }
 
 const t = (d: string) => +new Date(d + 'T12:00:00Z')
 let A = 0, B = 1
@@ -56,13 +58,16 @@ async function showExample(name = 'pepys') {
   $('back').hidden = true; $('hits').replaceChildren(); $('ask-status').textContent = ''
   $('pick').hidden = false
   for (const b of $('pick').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.x === name))
-  const R = await fetch(`/examples/${name}/refrains.json`).then(r => r.json())
-  if (example === name) show(R, `What ${x.who} kept saying`)
+  const R = await fetch(`/examples/${name}/refrains.json`).then(r => r.ok ? r.json() : null).catch(() => null)
+  if (example !== name) return
+  if (!R) $('lede').textContent = 'The example could not be loaded. Please reload the page.'
+  else show(R, `What ${x.who} kept saying`)
 }
 for (const [k, x] of Object.entries(EXAMPLES)) { const b = el('button', 'quiet', x.who); b.type = 'button'; b.dataset.x = k; b.onclick = () => showExample(k); $('pick').append(b) }
 
 const say = (s: string) => { $('status').textContent = s }
-const fail = (s: string) => { say(s); $('ask-status').textContent = ''; ($('bar') as HTMLProgressElement).hidden = true; ($('go') as HTMLButtonElement).disabled = false }
+const busy = (on: boolean) => { for (const id of ['go', 'files']) ($(id) as HTMLButtonElement).disabled = on }
+const fail = (s: string) => { say(s); ($('bar') as HTMLProgressElement).hidden = true; busy(false) }
 
 function onMsg({ data: m }: MessageEvent) {
   const bar = $('bar') as HTMLProgressElement
@@ -73,7 +78,7 @@ function onMsg({ data: m }: MessageEvent) {
     if (m.step === 'find') { bar.value = .9 + m.f * .1; say('Listening for what repeats.') }
   } else if (m.type === 'few') fail(`That has only ${m.total} ${m.total === 1 ? 'sentence' : 'sentences'} where you speak about yourself. Refrain needs at least 40, and works best with a year or more.`)
   else if (m.type === 'found') {
-    bar.hidden = true; ($('go') as HTMLButtonElement).disabled = false
+    bar.hidden = true; busy(false)
     if (!m.refrains.length) return say('Nothing in this text came back often enough. Try adding more of your writing.')
     say(`Read ${m.sentences.toLocaleString('en-US')} sentences in ${Math.round(m.seconds)} seconds, all on this device.${m.sentences < 600 ? ' This is a short text, so the matches are looser. More writing gives better ones.' : ''}`)
     example = ''; who = ''; turn++; $('pick').hidden = true; ($('q') as HTMLInputElement).value = ''
@@ -86,13 +91,16 @@ function onMsg({ data: m }: MessageEvent) {
     if (m.turn !== turn) return // an answer about writing that is no longer on the page
     $('ask-status').textContent = m.hits.length ? '' : example ? 'He never wrote anything close to that.' : 'Nothing close to that.'
     $('hits').replaceChildren(...stanza(m.hits).children)
-  } else if (m.type === 'error') fail(`Something went wrong: ${m.message}`)
+  } else if (m.type === 'error') {
+    const s = `Something went wrong: ${m.message}`
+    if (m.of !== 'ask') fail(s); else if (m.turn === turn) $('ask-status').textContent = s
+  }
 }
 
-const find = (docs: { name: string; text: string }[]) => { ($('go') as HTMLButtonElement).disabled = true; W().postMessage({ type: 'find', docs }) }
+const find = (docs: { name: string; text: string }[]) => { busy(true); W().postMessage({ type: 'find', docs }) }
 $('open-own').onclick = () => { const o = $('own'); o.hidden = false; o.scrollIntoView({ block: 'start' }); $('paste').focus() }
 $('go').onclick = () => { const v = ($('paste') as HTMLTextAreaElement).value; v.trim() ? find([{ name: '', text: v }]) : say('Paste some text first, or choose files.') }
-$('files').onchange = async e => { const f = [...(e.target as HTMLInputElement).files ?? []]; if (f.length) find(await Promise.all(f.map(async x => ({ name: x.name, text: await x.text() })))) }
+$('files').onchange = async e => { const box = e.target as HTMLInputElement, f = [...box.files ?? []]; box.value = ''; if (f.length) find(await Promise.all(f.map(async x => ({ name: x.name, text: await x.text() })))) }
 $('back').onclick = () => { say(''); showExample() }
 const ask = () => { const q = ($('q') as HTMLInputElement).value.trim() || ($('q') as HTMLInputElement).placeholder; if (!q) return; ($('q') as HTMLInputElement).value = q; $('ask-status').textContent = 'Looking.'; W().postMessage({ type: 'ask', q, example, turn: ++turn }) }
 $('ask').onclick = ask; $('q').onkeydown = e => { if ((e as KeyboardEvent).key === 'Enter') ask() }
