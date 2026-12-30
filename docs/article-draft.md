@@ -1,6 +1,8 @@
 # He promised to stop. Then he promised again.
 
-*Draft. Lines in [brackets] are finished after launch. Tag: #personal-expression*
+*An entry for the AWS Amplify your Ideas Competition. Category: Personal Expression. #personal-expression*
+
+Try it: https://refrain.amplify.app
 
 On March 26, 1660, Samuel Pepys wrote in his diary that it was two years since a surgeon had cut out his bladder stone. He wrote it again on March 26, 1661. And in 1663, and in 1665.
 
@@ -62,6 +64,6 @@ The limit is traffic. A first search downloads about 39 MB, most of it the model
 
 Refrain was built by AI agents working for one person, using the AWS Amplify skill from the AWS Agent Toolkit. The skill gave the agents the rules for a new Amplify app: one small `amplify.jsonc` file with the install command, the build command and the output folder. From there, one command builds the site and puts it on a preview address, and the build took 9 seconds. We tested the preview first and moved it to production only when it was right. Two other AI models reviewed the code and this article before we published. One of them found the worker problem described above.
 
-- Live site: [link]
-- Code: [link]
-- Video: [link]
+- Live site: https://refrain.amplify.app
+- Code: https://github.com/valginer0/refrain
+- Video: [added when it is on YouTube]

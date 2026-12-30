@@ -1,5 +1,7 @@
 # Refrain
 
+Live: https://refrain.amplify.app
+
 The things you keep telling yourself. Give Refrain years of your own writing and it finds the thoughts you keep coming back to, in different words, across time.
 
 - **It only quotes.** No text is generated.
