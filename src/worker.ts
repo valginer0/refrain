@@ -62,18 +62,19 @@ self.onmessage = async ({ data: m }: MessageEvent) => {
       const all = await embed([...INNER, ...ROUTINE, ...U.map(u => hideNames(u.text))], f => postMessage({ type: 'progress', step: 'read', f, n: U.length }))
       const p = (INNER.length + ROUTINE.length) * 384, V = all.slice(p)
       const R = refrains(U, V, all.slice(0, p), { limit: 3000 }, f => postMessage({ type: 'progress', step: 'find', f }))
-      pool = { date: U.map(u => u.date), text: U.map(u => u.text), V }
+      // With nothing found the page keeps showing the earlier writing, so searches must stay with it too.
+      if (R.length) pool = { date: U.map(u => u.date), text: U.map(u => u.text), V }
       postMessage({ type: 'found', refrains: R, sentences: U.length, total, entries: es.length, seconds: (performance.now() - t0) / 1000 })
     } else if (m.type === 'ask') {
       const P = m.example ? (shelf[m.example] ??= await open(m.example)) : pool
-      if (!P) return postMessage({ type: 'hits', hits: [] })
+      if (!P) return postMessage({ type: 'hits', hits: [], turn: m.turn })
       const q = await embed([hideNames(m.q)]), S = new Float32Array(P.text.length)
       const scale = P.V instanceof Int8Array ? 400 : 1
       for (let i = 0; i < S.length; i++) { let s = 0; for (let k = 0, x = i * 384; k < 384; k++) s += q[k] * P.V[x + k]; S[i] = s / scale }
       const seen = new Set<string>()
       const hits = [...S.keys()].sort((a, b) => S[b] - S[a]).filter(i => S[i] > .4 && !seen.has(P.text[i]) && seen.add(P.text[i])).slice(0, 5)
         .map(i => ({ date: P.date[i], text: P.text[i], sim: S[i] })).sort((a, b) => a.date < b.date ? -1 : 1)
-      postMessage({ type: 'hits', hits })
+      postMessage({ type: 'hits', hits, turn: m.turn })
     }
   } catch (e) { postMessage({ type: 'error', message: String((e as Error)?.message ?? e) }) }
 }

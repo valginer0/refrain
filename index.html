@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- The browser itself blocks this page from contacting any other address. -->
+<!-- The browser itself blocks this page's code from contacting any other site. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' blob: data:; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; form-action 'none'">
 <title>Refrain: the things you keep telling yourself</title>
 <meta name="description" content="Give it years of your own writing. It finds the thoughts you keep coming back to. Nothing leaves your device.">
@@ -29,7 +29,7 @@
   </div>
   <section id="own" hidden aria-labelledby="own-h">
     <h2 id="own-h">Your own writing</h2>
-    <p>Paste a diary, notes or letters, or choose text files. Your words are read by a small model inside this page. The page is not allowed to send them anywhere.</p>
+    <p>Paste a diary, notes or letters, or choose text files. Your words are read by a small model inside this page. They are never sent anywhere, and your browser blocks this page from contacting other sites.</p>
     <label for="paste">Your text. Start each entry with its date, for example 2024-03-09 or March 9, 2024.</label>
     <textarea id="paste" rows="9" spellcheck="false"></textarea>
     <div class="row">

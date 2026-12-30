@@ -22,7 +22,7 @@ The site is static and runs on AWS Amplify. A 23 MB language model, all-MiniLM-L
 
 On our test, four years of diary with a few sentences a month were read in one second. The first search took three seconds, model download included.
 
-The page's own security policy forbids it from contacting any other address. The browser enforces that, so you don't have to take our word for it.
+Nothing in the code sends your writing anywhere. As a second lock, the page's security policy makes the browser refuse requests to any other site. That leaves only Refrain's own address, which serves plain files and has no program behind it to receive a diary. The code is short and public, so you can check.
 
 ## The aha moment
 

@@ -7,7 +7,7 @@ import { choose, nice, tidy } from './text'
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, cls = '', text = '') => { const e = document.createElement(t); if (cls) e.className = cls; if (text) e.textContent = text; return e }
-let worker: Worker | null = null, example = 'pepys', who = ''
+let worker: Worker | null = null, example = 'pepys', who = '', turn = 0
 const W = () => { if (!worker) { worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }); worker.onmessage = onMsg; worker.onerror = () => fail('The reader could not start in this browser.') } return worker }
 
 const t = (d: string) => +new Date(d + 'T12:00:00Z')
@@ -49,7 +49,7 @@ const EXAMPLES: Record<string, { who: string; lede: string; ask: string }> = {
   barbellion: { who: 'W. N. P. Barbellion', lede: 'W. N. P. Barbellion, a young naturalist, kept a journal from 1903 to 1917 while an illness closed in on him.', ask: 'My illness spoils my ambitions' },
 }
 async function showExample(name = 'pepys') {
-  const x = EXAMPLES[name]; example = name; who = x.who
+  const x = EXAMPLES[name]; example = name; who = x.who; turn++
   $('lede').textContent = `${x.lede} These are the thoughts that kept coming back, found by meaning, not by matching words. Each dot is a month when he wrote one again.`
   $('ask-l').textContent = 'Did he ever say this? Write a thought in your own words.'
   ;($('q') as HTMLInputElement).placeholder = x.ask; ($('q') as HTMLInputElement).value = ''
@@ -76,13 +76,14 @@ function onMsg({ data: m }: MessageEvent) {
     bar.hidden = true; ($('go') as HTMLButtonElement).disabled = false
     if (!m.refrains.length) return say('Nothing in this text came back often enough. Try adding more of your writing.')
     say(`Read ${m.sentences.toLocaleString('en-US')} sentences in ${Math.round(m.seconds)} seconds, all on this device.${m.sentences < 600 ? ' This is a short text, so the matches are looser. More writing gives better ones.' : ''}`)
-    example = ''; who = ''; $('pick').hidden = true; ($('q') as HTMLInputElement).value = ''
+    example = ''; who = ''; turn++; $('pick').hidden = true; ($('q') as HTMLInputElement).value = ''
     $('lede').textContent = 'These are the thoughts that kept coming back in your writing.' + (m.refrains.some((r: Refrain) => r.first) ? ' Each dot is a month when you wrote one again.' : ' Add dates to see them on a timeline.')
     $('ask-l').textContent = 'Have I said this before? Write a thought in your own words.'
     ;($('q') as HTMLInputElement).placeholder = ''
     $('back').hidden = false; $('hits').replaceChildren(); $('ask-status').textContent = ''
     show(m.refrains, 'What you kept saying'); $('score-h').scrollIntoView({ block: 'start' })
   } else if (m.type === 'hits') {
+    if (m.turn !== turn) return // an answer about writing that is no longer on the page
     $('ask-status').textContent = m.hits.length ? '' : example ? 'He never wrote anything close to that.' : 'Nothing close to that.'
     $('hits').replaceChildren(...stanza(m.hits).children)
   } else if (m.type === 'error') fail(`Something went wrong: ${m.message}`)
@@ -93,6 +94,6 @@ $('open-own').onclick = () => { const o = $('own'); o.hidden = false; o.scrollIn
 $('go').onclick = () => { const v = ($('paste') as HTMLTextAreaElement).value; v.trim() ? find([{ name: '', text: v }]) : say('Paste some text first, or choose files.') }
 $('files').onchange = async e => { const f = [...(e.target as HTMLInputElement).files ?? []]; if (f.length) find(await Promise.all(f.map(async x => ({ name: x.name, text: await x.text() })))) }
 $('back').onclick = () => { say(''); showExample() }
-const ask = () => { const q = ($('q') as HTMLInputElement).value.trim() || ($('q') as HTMLInputElement).placeholder; if (!q) return; ($('q') as HTMLInputElement).value = q; $('ask-status').textContent = 'Looking.'; W().postMessage({ type: 'ask', q, example }) }
+const ask = () => { const q = ($('q') as HTMLInputElement).value.trim() || ($('q') as HTMLInputElement).placeholder; if (!q) return; ($('q') as HTMLInputElement).value = q; $('ask-status').textContent = 'Looking.'; W().postMessage({ type: 'ask', q, example, turn: ++turn }) }
 $('ask').onclick = ask; $('q').onkeydown = e => { if ((e as KeyboardEvent).key === 'Enter') ask() }
 showExample()
