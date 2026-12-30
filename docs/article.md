@@ -1,12 +1,14 @@
-# He promised to stop. Then he promised again.
-
 *An entry for the AWS Amplify your Ideas Competition. Category: Personal Expression. #personal-expression*
 
 Try it: https://refrain.amplify.app
 
+Watch it (97 seconds): https://youtu.be/_Pb0YfzaJis
+
 On March 26, 1660, Samuel Pepys wrote in his diary that it was two years since a surgeon had cut out his bladder stone. He wrote it again on March 26, 1661. And in 1663, and in 1665.
 
 We found this with a program that had not been told the date mattered. The program is called Refrain, and it looks for the things you keep telling yourself.
+
+![Refrain showing Pepys writing about his operation on March 26 in four different years](https://raw.githubusercontent.com/valginer0/refrain/main/docs/images/march-26.png)
 
 ## Why it matters
 
