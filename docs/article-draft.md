@@ -60,7 +60,7 @@ The limit is traffic. A first search downloads about 39 MB, most of it the model
 
 ## How it was built
 
-Refrain was built by AI agents working for a one-person company, using the AWS Amplify skill from the AWS Agent Toolkit. The skill gave the agents the rules for a new Amplify app: one small `amplify.jsonc` file with the install command, the build command and the output folder. From there, one command builds the site and puts it on a preview address, and the build took 9 seconds. We tested the preview first and moved it to production only when it was right. Two other AI models reviewed the code and this article before we published. One of them found the worker problem described above.
+Refrain was built by AI agents working for one person, using the AWS Amplify skill from the AWS Agent Toolkit. The skill gave the agents the rules for a new Amplify app: one small `amplify.jsonc` file with the install command, the build command and the output folder. From there, one command builds the site and puts it on a preview address, and the build took 9 seconds. We tested the preview first and moved it to production only when it was right. Two other AI models reviewed the code and this article before we published. One of them found the worker problem described above.
 
 - Live site: [link]
 - Code: [link]
