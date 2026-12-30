@@ -68,7 +68,7 @@ function onMsg({ data: m }: MessageEvent) {
   const bar = $('bar') as HTMLProgressElement
   if (m.type === 'progress') {
     bar.hidden = false
-    if (m.step === 'load') { bar.removeAttribute('value'); say('Getting the model ready. This is a 27 MB download the first time.') }
+    if (m.step === 'load') { bar.removeAttribute('value'); say('Getting the model ready. This is a download of up to 39 MB the first time.') }
     if (m.step === 'read') { bar.value = m.f * .9; say(`Reading ${m.n.toLocaleString('en-US')} sentences about yourself.`) }
     if (m.step === 'find') { bar.value = .9 + m.f * .1; say('Listening for what repeats.') }
   } else if (m.type === 'few') fail(`That has only ${m.total} ${m.total === 1 ? 'sentence' : 'sentences'} where you speak about yourself. Refrain needs at least 40, and works best with a year or more.`)
